@@ -1,3 +1,6 @@
+import argparse
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import tkinter as tk
 from tkinter.scrolledtext import ScrolledText
 
@@ -42,9 +45,29 @@ class Terminal:
 
 
 def main():
-    root = tk.Tk()
-    Terminal(root, "default", Shell())
-    root.mainloop()
+    parser = argparse.ArgumentParser(description="Графический эмулятор UNIX")
+    parser.add_argument("--vfs", type=Path, help="Каталог виртуальной ФС")
+    parser.add_argument("--script", type=Path, help="Стартовый файл UTF-8")
+    args = parser.parse_args()
+    with TemporaryDirectory() as temp:
+        path = args.vfs or Path(temp) / "default"
+        if args.vfs is None:
+            path.mkdir()
+        if not path.is_dir():
+            parser.error(f"Каталог VFS не найден: {path}")
+        try:
+            lines = (args.script.read_text(encoding="utf-8-sig").splitlines()
+                     if args.script else [])
+        except (OSError, UnicodeError) as exc:
+            parser.error(str(exc))
+        root = tk.Tk()
+        terminal = Terminal(root, path.absolute().name, Shell())
+        terminal.write(f"vfs = {path}\nscript = {args.script or '—'}")
+        for line in lines:
+            terminal.run(line)
+            if terminal.shell.closed:
+                return
+        root.mainloop()
 
 
 if __name__ == "__main__":
