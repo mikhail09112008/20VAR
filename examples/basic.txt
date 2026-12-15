@@ -1,0 +1,23 @@
+clear
+clear extra
+pwd
+pwd extra
+ls
+ls /
+ls log.txt
+ls missing
+ls a b
+tail log.txt
+tail -n 2 log.txt
+tail -n 0 log.txt
+tail -n x log.txt
+tail /
+tail missing
+cd /a/b/c
+pwd
+ls .
+cd ..
+pwd
+cd
+cd log.txt
+cd missing

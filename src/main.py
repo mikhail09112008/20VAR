@@ -45,6 +45,10 @@ class Terminal:
                     self.write("Очистка отменена")
                     return
             result = self.shell.execute(line)
+            if line.split() == ["clear"]:
+                self.log.configure(state="normal")
+                self.log.delete("1.0", "end")
+                self.log.configure(state="disabled")
             if result:
                 self.write(result)
         except (ValueError, OSError) as exc:
