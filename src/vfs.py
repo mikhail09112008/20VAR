@@ -27,7 +27,7 @@ class VFS:
     def load_dir(self, folder):
         for entry in folder.iterdir():
             if linked(entry) or entry.is_mount():
-                raise ValueError(f"Внешняя ссылка или точка монтирования: {entry}")
+                raise ValueError(f"Ссылка или точка монтирования: {entry}")
             key = "/" + entry.relative_to(self.path).as_posix()
             if entry.is_dir():
                 self.nodes[key] = Node()

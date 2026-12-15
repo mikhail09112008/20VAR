@@ -15,7 +15,7 @@ class Shell:
             return ""
         handlers = {"ls": self.ls, "cd": self.cd, "tail": self.tail,
                     "pwd": self.pwd, "clear": self.clear, "exit": self.exit,
-                    "vfs-init": self.reset}
+                    "chown": self.chown, "vfs-init": self.reset}
         command, *args = words
         if command not in handlers:
             raise ValueError(f"Неизвестная команда: {command}")
@@ -35,13 +35,32 @@ class Shell:
         return path
 
     def ls(self, args):
-        usage(len(args) <= 1, "ls [путь]")
+        detailed = args[:1] == ["-l"]
+        if detailed:
+            args = args[1:]
+        usage(len(args) <= 1, "ls [-l] [путь]")
         path = self.resolve(args[0] if args else ".")
         if self.vfs.nodes[path].data is not None:
-            return posixpath.basename(path)
-        return "\n".join(sorted(posixpath.basename(key)
-                                for key in self.vfs.nodes if key != "/"
-                                and posixpath.dirname(key) == path))
+            keys = [path]
+        else:
+            keys = sorted(key for key in self.vfs.nodes if key != "/"
+                          and posixpath.dirname(key) == path)
+        return "\n".join(self.describe(key, detailed) for key in keys)
+
+    def describe(self, path, detailed):
+        name = posixpath.basename(path)
+        node = self.vfs.nodes[path]
+        if detailed:
+            kind = "d" if node.data is None else "-"
+            return f"{kind} {node.owner} {name}"
+        return name
+
+    def chown(self, args):
+        usage(len(args) == 2, "chown владелец путь")
+        owner, target = args
+        path = self.resolve(target)
+        self.vfs.nodes[path].owner = owner
+        return ""
 
     def cd(self, args):
         usage(len(args) <= 1, "cd [каталог]")

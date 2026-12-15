@@ -34,6 +34,17 @@ class Terminal:
         self.entry.delete(0, "end")
         self.run(line)
 
+    def replay(self, lines):
+        line = next(lines, None)
+        if line is None:
+            self.entry.configure(state="normal")
+            self.entry.focus_set()
+            return
+        self.entry.configure(state="disabled")
+        self.run(line)
+        if not self.shell.closed:
+            self.root.after(500, self.replay, lines)
+
     def run(self, line):
         self.write(f"{self.shell.cwd} $ {line}")
         try:
@@ -80,10 +91,7 @@ def main():
         root = tk.Tk()
         terminal = Terminal(root, vfs.path.name, Shell(vfs))
         terminal.write(f"vfs = {path}\nscript = {args.script or '—'}")
-        for line in lines:
-            terminal.run(line)
-            if terminal.shell.closed:
-                return
+        root.after(100, terminal.replay, iter(lines))
         root.mainloop()
 
 

@@ -1,0 +1,8 @@
+ls -l
+chown student log.txt
+ls -l log.txt
+chown teacher /a
+ls -l /
+chown student missing
+chown student
+chown x y z
