@@ -1,0 +1,7 @@
+ls
+cd a
+missing
+exit extra
+vfs-init extra
+vfs-init
+ls

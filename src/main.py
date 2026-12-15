@@ -2,6 +2,8 @@ import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import tkinter as tk
+from tkinter import messagebox
+from src.vfs import VFS
 from tkinter.scrolledtext import ScrolledText
 
 from src.shell import Shell
@@ -35,6 +37,13 @@ class Terminal:
     def run(self, line):
         self.write(f"{self.shell.cwd} $ {line}")
         try:
+            if line.split() == ["vfs-init"]:
+                path = self.shell.vfs.path
+                if not messagebox.askyesno(
+                    "Очистка VFS", f"Удалить всё содержимое каталога?\n{path}"
+                ):
+                    self.write("Очистка отменена")
+                    return
             result = self.shell.execute(line)
             if result:
                 self.write(result)
@@ -60,8 +69,12 @@ def main():
                      if args.script else [])
         except (OSError, UnicodeError) as exc:
             parser.error(str(exc))
+        try:
+            vfs = VFS(path)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
         root = tk.Tk()
-        terminal = Terminal(root, path.absolute().name, Shell())
+        terminal = Terminal(root, vfs.path.name, Shell(vfs))
         terminal.write(f"vfs = {path}\nscript = {args.script or '—'}")
         for line in lines:
             terminal.run(line)

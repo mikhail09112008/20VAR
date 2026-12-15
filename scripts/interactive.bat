@@ -1,4 +1,4 @@
 @echo off
 pushd "%~dp0.."
-call run.bat --vfs scripts --script examples\config.txt
+py scripts\demo.py examples\vfs.txt
 popd
